@@ -252,6 +252,13 @@ export const GameProvider = ({ children }) => {
     setSelectedCell(null);
   }, [clearNotification]);
 
+  const cancelCreateMode = useCallback(() => {
+    setIsCreating(false);
+    setValidationErrors(new Set());
+    clearNotification();
+    fetchNewGame("easy");
+  }, [clearNotification, fetchNewGame]);
+
   const playCustomGame = useCallback(async () => {
     if (!board) return;
 
@@ -303,9 +310,11 @@ export const GameProvider = ({ children }) => {
     deleteGame,
     isCreating,
     startCreateMode,
+    cancelCreateMode,
     playCustomGame,
     validationErrors,
     notification,
+    showNotification,
     clearNotification,
     selectedCell,
     setSelectedCell,

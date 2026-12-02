@@ -1,6 +1,6 @@
 # 🎮 Sudoku Web Application
 
-Веб-застосунок гри Судоку з поліглотною архітектурою: високопродуктивне ядро на **C++**, бекенд API на **Python (FastAPI)** та інтерактивний UI на **React**.
+Веб-застосунок гри Судоку з поліглотною архітектурою: високопродуктивне ядро на **C++**, бекенд API на **Node.js (Express)** та інтерактивний UI на **React**.
 
 **🚀 Live Demo:** https://course-work-sudoku.vercel.app/
 
@@ -24,8 +24,8 @@
 
 | Шар | Технології |
 |-----|-----------|
-| **C++ Core** | C++17, CMake, pybind11 |
-| **Backend** | Python 3.13, FastAPI, Uvicorn, SQLAlchemy, SQLite, fpdf2 |
+| **C++ Core** | C++17, CMake (CLI-бінарник `sudoku_cli`) |
+| **Backend** | Node.js 22, Express, SQLite (`node:sqlite`), PDFKit |
 | **Frontend** | React 19, Vite 7, Axios, React Context API |
 | **Deploy** | Backend → Docker → Render.com · Frontend → Vercel |
 
@@ -34,33 +34,29 @@
 ## 🚀 Локальний запуск
 
 ### Передумови
-- Python 3.13+
-- Node.js 18+
+- Node.js 22+
 - CMake 3.15+
-- Visual Studio Build Tools 2022 (Windows) / GCC (Linux/macOS)
+- Visual Studio Build Tools 2022 (Windows) / GCC або Clang (Linux/macOS)
 
-### 1. Компіляція C++ модуля
+### 1. Компіляція C++ ядра
 
 ```bash
-cd cpp_core
-mkdir build && cd build
-cmake .. -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
-cmake --build . --config Release
-cp Release/sudoku_solver*.pyd ../backend/cpp_module/   # Windows
+cmake -S cpp_core -B cpp_core/build
+cmake --build cpp_core/build --config Release
+cp cpp_core/build/Release/sudoku_cli.exe backend/cpp_module/   # Windows
 # або
-cp build/*.so ../backend/cpp_module/                   # Linux/macOS
+cp cpp_core/build/sudoku_cli backend/cpp_module/               # Linux/macOS
 ```
 
 ### 2. Запуск бекенду
 
 ```bash
 cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+npm install
+npm run dev
 ```
 
-API доступне на http://localhost:8000  
-Swagger UI: http://localhost:8000/docs
+API доступне на http://localhost:8000
 
 ### 3. Запуск фронтенду
 
@@ -96,18 +92,18 @@ npm run dev
 
 ```
 course/
-├── cpp_core/              # C++ ядро (генератор + розв'язувач)
+├── cpp_core/              # C++ ядро (генератор + розв'язувач + CLI)
 │   ├── include/           # Заголовкові файли
 │   ├── src/               # Реалізація
-│   ├── pybind/            # pybind11 bindings
+│   ├── cli/               # CLI точка входу (sudoku_cli)
 │   └── CMakeLists.txt
-├── backend/               # FastAPI сервер
-│   ├── app/
-│   │   ├── api/           # REST роути
-│   │   ├── core/          # Python-обгортка над C++
+├── backend/               # Node.js / Express сервер
+│   ├── src/
+│   │   ├── routes/        # REST роути
+│   │   ├── core/          # Обгортка над C++ CLI
 │   │   └── services/      # БД, PDF, HTML генератори
-│   ├── cpp_module/        # Скомпільований .pyd/.so файл
-│   └── requirements.txt
+│   ├── cpp_module/        # Скомпільований sudoku_cli бінарник
+│   └── package.json
 ├── frontend/              # React застосунок
 │   └── src/
 │       ├── api/           # API клієнт (axios)
