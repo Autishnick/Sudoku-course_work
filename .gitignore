@@ -21,12 +21,16 @@ backend/sudoku_games.db
 cpp_core/build/
 backend/cpp_module/*.pyd
 backend/cpp_module/*.so
+backend/cpp_module/sudoku_cli
+backend/cpp_module/sudoku_cli.exe
 
 # ============================================================
-# Node.js / Frontend
+# Node.js / Backend & Frontend
 # ============================================================
+backend/node_modules/
 frontend/node_modules/
 frontend/dist/
+node_modules
 
 # ============================================================
 # IDE / OS
@@ -40,6 +44,4 @@ Thumbs.db
 # ============================================================
 .env.production.local
 frontend/.env.local
-
 config.bat
-node_modules
